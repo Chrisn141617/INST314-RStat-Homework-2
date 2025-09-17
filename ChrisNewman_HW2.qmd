@@ -1,0 +1,54 @@
+---
+title: "HW2: Binomial Probabilities and Hypothesis testing"
+author: "Christopher Newman"
+format: html
+editor: visual
+---
+```{r}
+# Load necessary libraries
+library(tidyverse)
+
+setwd("C:/Users/Christopher Newman/Downloads/R coding")
+getwd()
+# Read in the data
+biontech_data <- read.csv("biontech_adolescents.csv")
+
+# View the first few rows of the data
+head(biontech_data)
+
+
+# Separate the data into the treatment and control groups
+vaccine_group <- filter(biontech_data, group == "vaccine")
+placebo_group <- filter(biontech_data, group == "placebo")
+
+
+
+# Count the number of COVID-19 infections in each group
+infections_vaccine <- sum(vaccine_group$outcome == "COVID-19 infection")
+infections_placebo <- sum(placebo_group$outcome == "COVID-19 infection")
+
+# Output the counts
+cat("Infections in vaccine group:", infections_vaccine, "\n")
+cat("Infections in placebo group:", infections_placebo, "\n")
+
+
+# Set the parameters for the test
+n_vaccine <- nrow(vaccine_group)
+n_placebo <- nrow(placebo_group)
+
+# Perform a one-sided binomial test
+result <- binom.test(infections_placebo, n_placebo, 
+                     p = infections_placebo / (n_vaccine + n_placebo), 
+                     alternative = "greater")
+
+# Print the result
+print(result)
+
+
+if(result$p.value < 0.05) {
+    cat("The p-value is less than 0.05, so we reject the null hypothesis. There is a statistically significant reduction in the risk of COVID-19 infection in the vaccinated group.\n")
+} else {
+    cat("The p-value is greater than or equal to 0.05, so we fail to reject the null hypothesis. There is no statistically significant evidence that the vaccine reduces the risk of COVID-19 infection.\n")
+}
+
+```
